@@ -1,6 +1,7 @@
+
 import React from 'react';
 import { GeneratorInputs } from '../types';
-import { Settings2, Type, Hash, MessageSquare } from 'lucide-react';
+import { Settings2, Type, Hash, MessageSquare, Key } from 'lucide-react';
 
 interface InputSectionProps {
   inputs: GeneratorInputs;
@@ -32,6 +33,25 @@ const InputSection: React.FC<InputSectionProps> = ({ inputs, setInputs, onGenera
 
       <div className="space-y-5">
         
+        {/* API Key */}
+        <div>
+          <label className="block text-sm font-medium text-slate-400 mb-2 flex items-center gap-2">
+            <Key className="w-4 h-4 text-amber-400" /> Gemini API Key
+          </label>
+          <input
+            type="password"
+            value={inputs.apiKey}
+            onChange={(e) => handleChange('apiKey', e.target.value)}
+            placeholder="Enter your Gemini API Key"
+            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all outline-none"
+          />
+          <p className="text-[10px] text-slate-500 mt-1">
+            Don't have a key? <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="text-brand-400 hover:underline">Get one here</a>.
+          </p>
+        </div>
+
+        <div className="h-px bg-slate-700/50 my-2"></div>
+
         {/* Website Name */}
         <div>
           <label className="block text-sm font-medium text-slate-400 mb-2 flex items-center gap-2">

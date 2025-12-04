@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { SiteStructureResponse, GeneratorInputs } from "../types";
 
@@ -7,6 +8,7 @@ const pageSchema: Schema = {
   properties: {
     order: { type: Type.INTEGER },
     page_key: { type: Type.STRING },
+    parent_key: { type: Type.STRING, description: "The page_key of the parent page (e.g., 'products' for 'products/pod-close'). Leave empty if top-level." },
     page_type: { type: Type.STRING, enum: ['core', 'tm-intent', 'product', 'support', 'blog', 'faq', 'other'] },
     url: { type: Type.STRING },
     suggested_title: { type: Type.STRING },
@@ -55,9 +57,11 @@ const responseSchema: Schema = {
 };
 
 export const generateSiteStructure = async (inputs: GeneratorInputs): Promise<SiteStructureResponse> => {
-  const apiKey = process.env.API_KEY;
+  // Use user input key if available, otherwise fallback to env
+  const apiKey = inputs.apiKey || process.env.API_KEY;
+  
   if (!apiKey) {
-    throw new Error("API Key is missing from environment variables");
+    throw new Error("API Key is missing. Please enter your Gemini API Key.");
   }
 
   const ai = new GoogleGenAI({ apiKey });
@@ -82,6 +86,10 @@ Given a website name, a vape brand name, a desired total number of pages, and a 
    - Use hyphens \`-\` as separators in slugs.
 
 4. The “tone_of_voice” input controls only the **style of page titles / descriptions / notes**, not the structure logic. 
+
+### Structure Logic (Hierarchy)
+- Use **parent_key** to indicate hierarchy. For example, if you have a product category page, individual products should map to it.
+- **Flat vs Nested**: You can decide if the URL structure should be flat (e.g. /product-name) or nested (e.g. /products/product-name) based on what is best for SEO for this specific brand. Reflected in the \`url\` field.
 
 ### Keyword & Metadata Logic (Important)
 
@@ -111,23 +119,11 @@ For every website, you MUST:
 You receive an integer \`total_pages\`.  
 You must:
 
-1. **Reserve the first few pages** for “critical TM + e-commerce” pages. Typically you should prioritize:
-   - Homepage
-   - Brand overview / trust page
-   - Product hub or “รวมสินค้าทั้งหมดของ [brand]”
-   - Brand + ราคา
-   - Brand + รีวิว
-   - Brand + ของแท้ (how to spot genuine products)
-   - Contact / วิธีสั่งซื้อ
+1. **Reserve the first few pages** for “critical TM + e-commerce” pages. Prioritize high intent.
 
 2. If \`total_pages\` is larger than this minimum, you MUST **decide yourself** which extra pages give the best SEO & business leverage.
 
-3. If \`total_pages\` is **less than** the number of pages you ideally want:
-   - You must **compress your architecture** and merge roles (e.g. หน้าเดียวรวม ราคา + รีวิว, หรือ FAQ + ปัญหายอดฮิต)
-   - Explain shortly in the \`notes\` field of each page how you are merging functions.
-
-4. If \`total_pages\` is **greater** than your core structure:
-   - After creating all “must have” pages, create additional **blog/guide/FAQ pages** that still revolve around the brand and real buyer questions.
+3. If \`total_pages\` is **less than** the number of pages you ideally want, **compress your architecture**.
 
 Think carefully before deciding which pages to include.  
 Your main job is **deciding the best mix of pages** for SEO + conversion, then describing them clearly in Thai with the requested tone of voice.

@@ -1,3 +1,4 @@
+
 export interface PageNode {
   order: number;
   page_key: string;
@@ -14,6 +15,7 @@ export interface PageNode {
   priority_for_content: 1 | 2 | 3;
   internal_link_role: string;
   notes: string;
+  parent_key?: string; // Optional: for hierarchy
 }
 
 export interface SiteStructureResponse {
@@ -26,6 +28,7 @@ export interface SiteStructureResponse {
 }
 
 export interface GeneratorInputs {
+  apiKey: string; // New: User provided API key
   websiteName: string;
   brandName: string;
   totalPages: number;
@@ -33,6 +36,7 @@ export interface GeneratorInputs {
 }
 
 export const DEFAULT_INPUTS: GeneratorInputs = {
+  apiKey: '',
   websiteName: '',
   brandName: '',
   totalPages: 10,
